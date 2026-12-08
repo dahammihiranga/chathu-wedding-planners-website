@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ClipboardList,
   MessageCircle,
-  Sparkles,
   TimerReset,
   UsersRound,
 } from "lucide-react";

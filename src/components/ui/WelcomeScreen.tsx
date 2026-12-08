@@ -24,9 +24,14 @@ export default function WelcomeScreen() {
     const alreadyShown = sessionStorage.getItem(WELCOME_SESSION_KEY);
 
     if (alreadyShown) {
-      setVisible(false);
-      return;
+      const timer = window.setTimeout(() => {
+        setVisible(false);
+      }, 0);
+
+      return () => window.clearTimeout(timer);
     }
+
+    const previousOverflow = document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
 
@@ -35,12 +40,12 @@ export default function WelcomeScreen() {
 
       sessionStorage.setItem(WELCOME_SESSION_KEY, "true");
 
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     }, 3400);
 
     return () => {
       window.clearTimeout(timer);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 

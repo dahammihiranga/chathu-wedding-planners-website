@@ -4,6 +4,7 @@ export interface ChatMessage {
   id: string;
   role: ChatRole;
   content: string;
+  isError?: boolean;
 }
 
 export interface ChatLeadData {
@@ -20,4 +21,5 @@ export interface ChatLeadData {
 export interface ChatApiResponse {
   reply: string;
   leadData?: ChatLeadData;
+  degraded?: boolean;
 }

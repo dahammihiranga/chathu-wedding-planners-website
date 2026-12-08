@@ -74,7 +74,7 @@ export default function TestimonialsSection() {
                 Our Beautiful Couples ,
               </span>
               <span className="mt-2 block text-[#a87868]">
-                Couple's families & Our Vendors
+                Couple&apos;s families & Our Vendors
               </span>
             </h2>
           </motion.div>

@@ -8,6 +8,7 @@ import Container from "@/components/ui/Container";
 import { footerNavigation, footerServices, socialLinks } from "@/data/footer";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 const socialIcons = {
   Facebook: FaFacebookF,
@@ -84,7 +85,7 @@ export default function Footer() {
               duration: 0.7,
             }}
           >
-            <a href="/#home">
+            <Link href="/#home">
               <Image
                 src="/images/logo/logo.png"
                 alt="Chathu Wedding Planners"
@@ -93,7 +94,7 @@ export default function Footer() {
                 priority
                 className="h-24 w-auto object-contain lg:h-28"
               />
-            </a>
+            </Link>
 
             <p className="mt-4 max-w-md text-sm leading-7 text-white/55">
               Thoughtful wedding planning, professional coordination and

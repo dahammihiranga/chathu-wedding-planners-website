@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 import Container from "@/components/ui/Container";
 import { navigationItems } from "@/data/navigation";
-import Image from "next/image";
+import Link from "next/link";
 
 export default function Header() {
   const router = useRouter();
@@ -137,7 +137,7 @@ export default function Header() {
     >
       <Container>
         <div className="flex items-center justify-between">
-          <a
+          <Link
             href="/"
             onClick={(event) => {
               event.preventDefault();
@@ -161,7 +161,7 @@ export default function Header() {
             >
               Wedding Planners
             </span>
-          </a>
+          </Link>
 
           <nav
             aria-label="Main navigation"

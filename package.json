@@ -9,12 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@google/genai": "^2.17.1",
     "botid": "^1.5.11",
     "clsx": "^2.1.1",
     "lucide-react": "^1.26.0",
     "motion": "^12.42.2",
     "next": "16.2.11",
+    "openai": "^7.71.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0",

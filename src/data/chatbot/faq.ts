@@ -1,45 +1,39 @@
+
 export const faq = `
-Frequently Asked Questions
+FREQUENTLY ASKED QUESTIONS
 
-Q:
-How early should we book?
+Q: How early should we book?
+A: As early as possible, subject to availability.
 
-A:
-As early as possible to secure availability.
+Q: Can you coordinate church weddings?
+A: Yes.
 
-Q:
-Can you coordinate church weddings?
+Q: Do you handle hotel weddings?
+A: Yes.
 
-A:
-Yes.
+Q: Can we request a consultation?
+A: Yes. All consultations are personally
+conducted by Chathu.
 
-Q:
-Do you handle hotel weddings?
+Q: How much do your packages cost?
+A: Quotations depend on the wedding date,
+venue, guest count and required services.
+Ask a relevant question to understand
+the customer's wedding requirements.
 
-A:
-Yes.
+Q: Can you send me your price guide?
+A: Explain that Chathu Wedding Planners
+shares pricing information personally.
+Offer to help arrange a consultation.
+Never provide a price guide link.
 
-Q:
-Can we request a consultation?
+Q: Is my wedding date available?
+A: Availability must be confirmed personally
+by Chathu. Never guess or guarantee availability.
 
-A:
-Yes.
-
-Direct customers to the Appointment section on the website whenever appropriate.
-
-If someone asks for prices,
-
-never guess.
-
-Explain that quotations depend on:
-
-• Wedding date
-
-• Hotel
-
-• Guest count
-
-• Required services
-
-Invite them to share those details first.
+Q: How can I arrange a consultation?
+A: Help collect the relevant wedding details
+and contact number. Explain that customers
+can confirm submission using the website's
+confirmation option.
 `;

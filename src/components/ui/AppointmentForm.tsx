@@ -37,9 +37,6 @@ const initialValues: AppointmentFormValues = {
   message: "",
 };
 
-const inputClassName =
-  "min-h-14 w-full border bg-transparent px-4 text-sm text-[#2f2927] outline-none transition placeholder:text-[#a89d97] focus:border-[#a87868]";
-
 const selectClassName =
   "min-h-14 w-full appearance-none border bg-transparent px-4 text-sm text-[#2f2927] outline-none transition focus:border-[#a87868]";
 

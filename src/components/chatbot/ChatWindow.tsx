@@ -43,6 +43,8 @@ export default function ChatWindow({ isOpen }: Props) {
 
   const [loading, setLoading] = useState(false);
 
+  const requestInProgress = useRef(false);
+
   const [leadData, setLeadData] = useState<ChatLeadData>(emptyLeadData);
 
   const [leadSending, setLeadSending] = useState(false);
@@ -52,48 +54,52 @@ export default function ChatWindow({ isOpen }: Props) {
   const [storageLoaded, setStorageLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const storedMessages = sessionStorage.getItem(CHAT_STORAGE_KEY);
+    const restoreSession = () => {
+      try {
+        const storedMessages = sessionStorage.getItem(CHAT_STORAGE_KEY);
 
-      const storedLeadData = sessionStorage.getItem(LEAD_STORAGE_KEY);
+        const storedLeadData = sessionStorage.getItem(LEAD_STORAGE_KEY);
 
-      const storedLeadSubmitted = sessionStorage.getItem(
-        LEAD_SUBMITTED_STORAGE_KEY,
-      );
+        const storedLeadSubmitted = sessionStorage.getItem(
+          LEAD_SUBMITTED_STORAGE_KEY,
+        );
 
-      if (storedMessages) {
-        const parsedMessages = JSON.parse(storedMessages) as ChatMessage[];
+        if (storedMessages) {
+          const parsedMessages = JSON.parse(storedMessages) as ChatMessage[];
 
-        if (Array.isArray(parsedMessages) && parsedMessages.length > 0) {
-          setMessages(parsedMessages);
+          if (Array.isArray(parsedMessages) && parsedMessages.length > 0) {
+            setMessages(parsedMessages);
+          } else {
+            setMessages([createWelcomeMessage()]);
+          }
         } else {
           setMessages([createWelcomeMessage()]);
         }
-      } else {
+
+        if (storedLeadData) {
+          const parsedLeadData = JSON.parse(storedLeadData) as ChatLeadData;
+
+          setLeadData({
+            ...emptyLeadData,
+            ...parsedLeadData,
+          });
+        }
+
+        setLeadSubmitted(storedLeadSubmitted === "true");
+      } catch (error) {
+        console.error("Failed to restore chatbot session:", error);
+
         setMessages([createWelcomeMessage()]);
+        setLeadData(emptyLeadData);
+        setLeadSubmitted(false);
+      } finally {
+        setStorageLoaded(true);
       }
+    };
 
-      if (storedLeadData) {
-        const parsedLeadData = JSON.parse(storedLeadData) as ChatLeadData;
+    const timeoutId = window.setTimeout(restoreSession, 0);
 
-        setLeadData({
-          ...emptyLeadData,
-          ...parsedLeadData,
-        });
-      }
-
-      if (storedLeadSubmitted === "true") {
-        setLeadSubmitted(true);
-      }
-    } catch (error) {
-      console.error("Failed to restore chatbot session:", error);
-
-      setMessages([createWelcomeMessage()]);
-      setLeadData(emptyLeadData);
-      setLeadSubmitted(false);
-    } finally {
-      setStorageLoaded(true);
-    }
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -134,7 +140,17 @@ export default function ChatWindow({ isOpen }: Props) {
   const sendMessage = async (customMessage?: string) => {
     const messageToSend = customMessage ?? input;
 
-    if (!messageToSend.trim() || loading) return;
+    if (
+      !messageToSend.trim() ||
+      loading ||
+      leadSending ||
+      !storageLoaded ||
+      requestInProgress.current
+    ) {
+      return;
+    }
+
+    requestInProgress.current = true;
 
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
@@ -152,14 +168,27 @@ export default function ChatWindow({ isOpen }: Props) {
 
     setLoading(true);
 
+    const controller = new AbortController();
+
+    const timeoutId = window.setTimeout(() => {
+      controller.abort();
+    }, 25000);
+
     try {
       const response = await fetch("/api/chat", {
+        signal: controller.signal,
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          messages: updatedMessages.slice(-6),
+          messages: updatedMessages
+            .filter((message) => !message.isError)
+            .slice(-6)
+            .map(({ role, content }) => ({
+              role,
+              content,
+            })),
           leadData,
         }),
       });
@@ -174,6 +203,7 @@ export default function ChatWindow({ isOpen }: Props) {
         id: crypto.randomUUID(),
         role: "assistant",
         content: data.reply,
+        isError: data.degraded === true,
       };
 
       setMessages((current) => [...current, assistantMessage]);
@@ -204,18 +234,21 @@ export default function ChatWindow({ isOpen }: Props) {
       console.error("Chat request failed:", error);
 
       const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Sorry, I couldn't respond right now. Please try again shortly.";
+        error instanceof Error && error.name === "AbortError"
+          ? "I'm taking a little longer than expected. You can explore our packages or contact Chathu directly through WhatsApp. 🤍"
+          : "I'm temporarily unable to respond. You can still contact Chathu directly through WhatsApp for assistance. 🤍";
 
       const assistantErrorMessage: ChatMessage = {
         id: crypto.randomUUID(),
         role: "assistant",
         content: errorMessage,
+        isError: true,
       };
 
       setMessages((current) => [...current, assistantErrorMessage]);
     } finally {
+      window.clearTimeout(timeoutId);
+      requestInProgress.current = false;
       setLoading(false);
     }
   };
@@ -307,54 +340,54 @@ export default function ChatWindow({ isOpen }: Props) {
     setInput("");
   };
   const leadDetails = [
-  {
-    key: "coupleName",
-    label: "Couple Names",
-    value: leadData.coupleName,
-  },
-  {
-    key: "weddingDate",
-    label: "Wedding Date",
-    value: leadData.weddingDate,
-  },
-  {
-    key: "venue",
-    label: "Venue",
-    value: leadData.venue,
-  },
-  {
-    key: "service",
-    label: "Service",
-    value: leadData.service,
-  },
-  {
-    key: "weddingType",
-    label: "Wedding Type",
-    value: leadData.weddingType,
-  },
-  {
-    key: "guestCount",
-    label: "Guest Count",
-    value: leadData.guestCount,
-  },
-  {
-    key: "contactNumber",
-    label: "Contact Number",
-    value: leadData.contactNumber,
-  },
-];
+    {
+      key: "coupleName",
+      label: "Couple Names",
+      value: leadData.coupleName,
+    },
+    {
+      key: "weddingDate",
+      label: "Wedding Date",
+      value: leadData.weddingDate,
+    },
+    {
+      key: "venue",
+      label: "Venue",
+      value: leadData.venue,
+    },
+    {
+      key: "service",
+      label: "Service",
+      value: leadData.service,
+    },
+    {
+      key: "weddingType",
+      label: "Wedding Type",
+      value: leadData.weddingType,
+    },
+    {
+      key: "guestCount",
+      label: "Guest Count",
+      value: leadData.guestCount,
+    },
+    {
+      key: "contactNumber",
+      label: "Contact Number",
+      value: leadData.contactNumber,
+    },
+  ];
 
-const completedLeadDetails = leadDetails.filter(
-  (detail) => detail.value.trim() !== "",
-);
+  const completedLeadDetails = leadDetails.filter(
+    (detail) => detail.value.trim() !== "",
+  );
 
-const missingLeadDetails = leadDetails.filter(
-  (detail) => detail.value.trim() === "",
-);
+  const missingLeadDetails = leadDetails.filter(
+    (detail) => detail.value.trim() === "",
+  );
 
-const leadCompleteness = Math.round(
-  (completedLeadDetails.length / leadDetails.length) * 100,
-);
+  const leadCompleteness = Math.round(
+    (completedLeadDetails.length / leadDetails.length) * 100,
+  );
   return (
     <AnimatePresence>
       {isOpen && (
@@ -461,7 +494,7 @@ sm:w-11
               <p className="text-xs leading-5 text-[#6f6560] sm:text-sm sm:leading-6">
                 Congratulations on your upcoming wedding ❤️
                 <br />
-                I'm here to help you plan your dream wedding.
+                I&apos;m here to help you plan your dream wedding.
               </p>
             </div>
           </div>
@@ -607,30 +640,30 @@ sm:py-2.5
                     </p>
 
                     <p className="mt-1 text-xs leading-5 text-[#766d69]">
-                      Please review the wedding details you've shared before
-                      sending them to Chathu.
+                      Please review the wedding details you&apos;ve shared
+                      before sending them to Chathu.
                     </p>
 
                     <div className="mt-4">
-  <div className="mb-1.5 flex items-center justify-between">
-    <span className="text-[11px] font-medium text-[#766d69]">
-      Wedding details
-    </span>
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-[#766d69]">
+                          Wedding details
+                        </span>
 
-    <span className="text-[11px] font-semibold text-[#a87868]">
-      {leadCompleteness}% complete
-    </span>
-  </div>
+                        <span className="text-[11px] font-semibold text-[#a87868]">
+                          {leadCompleteness}% complete
+                        </span>
+                      </div>
 
-  <div className="h-1.5 overflow-hidden rounded-full bg-[#eadfd9]">
-    <div
-      className="h-full rounded-full bg-[#a87868] transition-all duration-500"
-      style={{
-        width: `${leadCompleteness}%`,
-      }}
-    />
-  </div>
-</div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[#eadfd9]">
+                        <div
+                          className="h-full rounded-full bg-[#a87868] transition-all duration-500"
+                          style={{
+                            width: `${leadCompleteness}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
 
                     {/* Wedding details summary */}
 
@@ -737,16 +770,16 @@ sm:py-2.5
                     </div>
 
                     {missingLeadDetails.length > 0 && (
-  <div className="mt-3 rounded-xl border border-[#eadfd9] bg-white px-3 py-3">
-    <p className="text-[11px] font-semibold text-[#766d69]">
-      Still not provided
-    </p>
+                      <div className="mt-3 rounded-xl border border-[#eadfd9] bg-white px-3 py-3">
+                        <p className="text-[11px] font-semibold text-[#766d69]">
+                          Still not provided
+                        </p>
 
-    <div className="mt-2 flex flex-wrap gap-1.5">
-      {missingLeadDetails.map((detail) => (
-        <span
-          key={detail.key}
-          className="
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {missingLeadDetails.map((detail) => (
+                            <span
+                              key={detail.key}
+                              className="
             rounded-full
             bg-[#f6efeb]
             px-2.5
@@ -755,17 +788,18 @@ sm:py-2.5
             font-medium
             text-[#8d817b]
           "
-        >
-          {detail.label}
-        </span>
-      ))}
-    </div>
+                            >
+                              {detail.label}
+                            </span>
+                          ))}
+                        </div>
 
-    <p className="mt-2 text-[10px] leading-4 text-[#9a8e88]">
-      That's okay — you can still send your details to Chathu.
-    </p>
-  </div>
-)}
+                        <p className="mt-2 text-[10px] leading-4 text-[#9a8e88]">
+                          That&apos;s okay — you can still send your details to
+                          Chathu.
+                        </p>
+                      </div>
+                    )}
 
                     <p className="mt-3 text-[11px] leading-5 text-[#8d817b]">
                       By confirming, these details will be shared with Chathu so
@@ -806,6 +840,7 @@ sm:py-2.5
               <div className="items-end flex gap-3">
                 <textarea
                   rows={1}
+                  maxLength={2000}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(event) => {

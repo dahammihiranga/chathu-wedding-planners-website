@@ -2,12 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import {
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useState,
-} from "react";
+import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Heart } from "lucide-react";
 
@@ -35,32 +30,21 @@ export default function PageTransitionLink({
 }: PageTransitionLinkProps) {
   const router = useRouter();
 
-  const [isTransitioning, setIsTransitioning] =
-    useState(false);
-
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   useEffect(() => {
     if (!isTransitioning) return;
 
-    const previousOverflow =
-      document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow =
-        previousOverflow;
+      document.body.style.overflow = previousOverflow;
     };
   }, [isTransitioning]);
 
-  const handleClick = (
-    event: MouseEvent<HTMLAnchorElement>,
-  ) => {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
 
     if (isTransitioning) return;
@@ -72,21 +56,20 @@ export default function PageTransitionLink({
     }, 950);
   };
 
-  const transitionOverlay =
-    mounted && isTransitioning
-      ? createPortal(
-          <AnimatePresence>
-            <motion.div
-              initial={{
-                opacity: 0,
-              }}
-              animate={{
-                opacity: 1,
-              }}
-              transition={{
-                duration: 0.12,
-              }}
-              className="
+  const transitionOverlay = isTransitioning
+    ? createPortal(
+        <AnimatePresence>
+          <motion.div
+            initial={{
+              opacity: 0,
+            }}
+            animate={{
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.12,
+            }}
+            className="
                 fixed
                 inset-0
                 z-[2147483647]
@@ -96,22 +79,22 @@ export default function PageTransitionLink({
                 overflow-hidden
                 bg-[#fffaf7]
               "
-            >
-              {/* Soft glow */}
+          >
+            {/* Soft glow */}
 
-              <motion.div
-                initial={{
-                  opacity: 0,
-                  scale: 0.5,
-                }}
-                animate={{
-                  opacity: 1,
-                  scale: 1,
-                }}
-                transition={{
-                  duration: 0.6,
-                }}
-                className="
+            <motion.div
+              initial={{
+                opacity: 0,
+                scale: 0.5,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+              }}
+              transition={{
+                duration: 0.6,
+              }}
+              className="
                   absolute
                   h-[320px]
                   w-[320px]
@@ -121,24 +104,24 @@ export default function PageTransitionLink({
                   sm:h-[420px]
                   sm:w-[420px]
                 "
-              />
+            />
 
-              {/* Expanding circles */}
+            {/* Expanding circles */}
 
-              <motion.div
-                initial={{
-                  opacity: 0.4,
-                  scale: 0.3,
-                }}
-                animate={{
-                  opacity: 0,
-                  scale: 1.8,
-                }}
-                transition={{
-                  duration: 0.85,
-                  ease: "easeOut",
-                }}
-                className="
+            <motion.div
+              initial={{
+                opacity: 0.4,
+                scale: 0.3,
+              }}
+              animate={{
+                opacity: 0,
+                scale: 1.8,
+              }}
+              transition={{
+                duration: 0.85,
+                ease: "easeOut",
+              }}
+              className="
                   absolute
                   h-40
                   w-40
@@ -146,23 +129,23 @@ export default function PageTransitionLink({
                   border
                   border-[#a87868]/25
                 "
-              />
+            />
 
-              <motion.div
-                initial={{
-                  opacity: 0.25,
-                  scale: 0.2,
-                }}
-                animate={{
-                  opacity: 0,
-                  scale: 2.4,
-                }}
-                transition={{
-                  duration: 0.95,
-                  delay: 0.08,
-                  ease: "easeOut",
-                }}
-                className="
+            <motion.div
+              initial={{
+                opacity: 0.25,
+                scale: 0.2,
+              }}
+              animate={{
+                opacity: 0,
+                scale: 2.4,
+              }}
+              transition={{
+                duration: 0.95,
+                delay: 0.08,
+                ease: "easeOut",
+              }}
+              className="
                   absolute
                   h-32
                   w-32
@@ -170,24 +153,24 @@ export default function PageTransitionLink({
                   border
                   border-[#d6bba7]/25
                 "
-              />
+            />
 
-              {/* Main heart */}
+            {/* Main heart */}
 
-              <motion.div
-                initial={{
-                  opacity: 0,
-                  scale: 0.4,
-                }}
-                animate={{
-                  opacity: [0, 1, 1],
-                  scale: [0.4, 1.12, 1],
-                }}
-                transition={{
-                  duration: 0.55,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="
+            <motion.div
+              initial={{
+                opacity: 0,
+                scale: 0.4,
+              }}
+              animate={{
+                opacity: [0, 1, 1],
+                scale: [0.4, 1.12, 1],
+              }}
+              transition={{
+                duration: 0.55,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="
                   relative
                   z-10
                   flex
@@ -202,93 +185,93 @@ export default function PageTransitionLink({
                   shadow-[0_20px_60px_rgba(168,120,104,0.12)]
                   backdrop-blur-md
                 "
+            >
+              <motion.div
+                animate={{
+                  scale: [1, 1.16, 1],
+                }}
+                transition={{
+                  duration: 0.7,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               >
-                <motion.div
-                  animate={{
-                    scale: [1, 1.16, 1],
-                  }}
-                  transition={{
-                    duration: 0.7,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <Heart
-                    size={28}
-                    strokeWidth={1.3}
-                    fill="#a87868"
-                    className="text-[#a87868]"
-                  />
-                </motion.div>
+                <Heart
+                  size={28}
+                  strokeWidth={1.3}
+                  fill="#a87868"
+                  className="text-[#a87868]"
+                />
               </motion.div>
+            </motion.div>
 
-              {/* Flying hearts */}
+            {/* Flying hearts */}
 
-              {hearts.map((heart, index) => (
-                <motion.div
-                  key={index}
-                  initial={{
-                    x: 0,
-                    y: 0,
-                    opacity: 0,
-                    scale: 0.4,
-                    rotate: 0,
-                  }}
-                  animate={{
-                    x: heart.x,
-                    y: heart.y,
-                    opacity: [0, 0.75, 0],
-                    scale: [0.4, 1, 0.7],
-                    rotate: heart.rotate,
-                  }}
-                  transition={{
-                    duration: 0.8,
-                    delay: heart.delay,
-                    ease: "easeOut",
-                  }}
-                  className="
+            {hearts.map((heart, index) => (
+              <motion.div
+                key={index}
+                initial={{
+                  x: 0,
+                  y: 0,
+                  opacity: 0,
+                  scale: 0.4,
+                  rotate: 0,
+                }}
+                animate={{
+                  x: heart.x,
+                  y: heart.y,
+                  opacity: [0, 0.75, 0],
+                  scale: [0.4, 1, 0.7],
+                  rotate: heart.rotate,
+                }}
+                transition={{
+                  duration: 0.8,
+                  delay: heart.delay,
+                  ease: "easeOut",
+                }}
+                className="
                     pointer-events-none
                     absolute
                     left-1/2
                     top-1/2
                     text-[#a87868]
                   "
-                >
-                  <Heart
-                    size={heart.size}
-                    strokeWidth={1.2}
-                    fill="currentColor"
-                  />
-                </motion.div>
-              ))}
+              >
+                <Heart
+                  size={heart.size}
+                  strokeWidth={1.2}
+                  fill="currentColor"
+                />
+              </motion.div>
+            ))}
 
-              {/* Small spark dots */}
+            {/* Small spark dots */}
 
-              {[
-                [-85, -35],
-                [90, -25],
-                [-60, 70],
-                [70, 65],
-              ].map(([x, y], index) => (
-                <motion.span
-                  key={index}
-                  initial={{
-                    x: 0,
-                    y: 0,
-                    opacity: 0,
-                    scale: 0,
-                  }}
-                  animate={{
-                    x,
-                    y,
-                    opacity: [0, 1, 0],
-                    scale: [0, 1.3, 0],
-                  }}
-                  transition={{
-                    duration: 0.75,
-                    delay: 0.12 + index * 0.05,
-                  }}
-                  className="
+            {[
+              [-85, -35],
+              [90, -25],
+              [-60, 70],
+              [70, 65],
+            ].map(([x, y], index) => (
+              <motion.span
+                key={index}
+                initial={{
+                  x: 0,
+                  y: 0,
+                  opacity: 0,
+                  scale: 0,
+                }}
+                animate={{
+                  x,
+                  y,
+                  opacity: [0, 1, 0],
+                  scale: [0, 1.3, 0],
+                }}
+                transition={{
+                  duration: 0.75,
+                  delay: 0.12 + index * 0.05,
+                }}
+                className="
                     absolute
                     left-1/2
                     top-1/2
@@ -298,13 +281,13 @@ export default function PageTransitionLink({
                     bg-[#d6bba7]
                     shadow-[0_0_10px_rgba(168,120,104,0.7)]
                   "
-                />
-              ))}
+              />
+            ))}
 
-              {/* Bottom progress line */}
+            {/* Bottom progress line */}
 
-              <div
-                className="
+            <div
+              className="
                   absolute
                   bottom-[18%]
                   h-px
@@ -313,19 +296,19 @@ export default function PageTransitionLink({
                   bg-[#ead8d0]
                   sm:w-40
                 "
-              >
-                <motion.div
-                  initial={{
-                    x: "-100%",
-                  }}
-                  animate={{
-                    x: "100%",
-                  }}
-                  transition={{
-                    duration: 0.8,
-                    ease: [0.65, 0, 0.35, 1],
-                  }}
-                  className="
+            >
+              <motion.div
+                initial={{
+                  x: "-100%",
+                }}
+                animate={{
+                  x: "100%",
+                }}
+                transition={{
+                  duration: 0.8,
+                  ease: [0.65, 0, 0.35, 1],
+                }}
+                className="
                     h-full
                     w-full
                     bg-gradient-to-r
@@ -333,21 +316,17 @@ export default function PageTransitionLink({
                     via-[#a87868]
                     to-transparent
                   "
-                />
-              </div>
-            </motion.div>
-          </AnimatePresence>,
-          document.body,
-        )
-      : null;
+              />
+            </div>
+          </motion.div>
+        </AnimatePresence>,
+        document.body,
+      )
+    : null;
 
   return (
     <>
-      <a
-        href={href}
-        onClick={handleClick}
-        className={className}
-      >
+      <a href={href} onClick={handleClick} className={className}>
         {children}
       </a>
 
